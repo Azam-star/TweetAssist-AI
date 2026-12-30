@@ -1,3 +1,13 @@
+---
+title: TweetAssist AI
+emoji: 🐦
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🐦 TweetAssist AI
 
 An AI-powered customer support intelligence system that uses Retrieval-Augmented Generation (RAG) to analyze social media complaints, classify urgency, and generate empathetic support responses.

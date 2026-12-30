@@ -1,0 +1,6 @@
+streamlit>=1.30.0
+langchain>=0.2.0
+langchain-ollama>=0.1.0
+langchain-chroma>=0.1.0
+chromadb>=0.5.0
+pandas>=2.0.0

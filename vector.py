@@ -7,10 +7,10 @@ from langchain_core.documents import Document
 # =========================
 # CONFIG
 # =========================
-CSV_FILE = r"C:\Users\user\Downloads\LLM Project\twcs_clean_rag_ready.csv"   # ✅ UPDATED
+CSV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "twcs_clean_rag_ready.csv")
 DB_LOCATION = "./chroma_support_db"      # ✅ renamed
 COLLECTION_NAME = "customer_support_rag"
-BATCH_SIZE = 1000
+BATCH_SIZE = 100
 
 # =========================
 # LOAD DATA
