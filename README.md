@@ -340,7 +340,7 @@ TweetAssist AI was evaluated across diverse customer-support scenarios:
 | Positive feedback | ✅ |
 | Multi-issue complaints | ✅ |
 
-**Overall rating: ⭐ 9.1 / 10** from this scenario-based evaluation. Full results are in [`Accuracy_Report.txt`](Accuracy_Report.txt).
+**Overall rating: ⭐ 9.1 / 10** from this scenario-based evaluation. 
 
 ---
 
@@ -394,7 +394,7 @@ TweetAssist AI was evaluated across diverse customer-support scenarios:
 
 ### Shaik Abdullah Azam
 
-**B.Tech Artificial Intelligence Student**
+**B.Tech Artificial Intelligence &Data Science Student**
 
 Exploring real-world LLM and RAG applications for customer-support intelligence.
 
