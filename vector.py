@@ -8,9 +8,10 @@ from langchain_core.documents import Document
 # CONFIG
 # =========================
 CSV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "twcs_clean_rag_ready.csv")
-DB_LOCATION = "./chroma_support_db"      # ✅ renamed
+DB_LOCATION = os.environ.get("CHROMA_DB_DIR", "./chroma_support_db")
 COLLECTION_NAME = "customer_support_rag"
 BATCH_SIZE = 100
+OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 
 # =========================
 # LOAD DATA
@@ -24,19 +25,23 @@ print("Rows loaded:", len(df))
 # EMBEDDING MODEL
 # =========================
 print("Loading embedding model...")
-embeddings = OllamaEmbeddings(model="mxbai-embed-large")
+embeddings = OllamaEmbeddings(model="mxbai-embed-large", base_url=OLLAMA_HOST)
 
 # =========================
 # VECTOR STORE
 # =========================
-vector_store = Chroma(
-    collection_name=COLLECTION_NAME,
-    persist_directory=DB_LOCATION,
-    embedding_function=embeddings
-)
-
-existing_count = vector_store._collection.count()
-print("Existing documents in DB:", existing_count)
+try:
+    vector_store = Chroma(
+        collection_name=COLLECTION_NAME,
+        persist_directory=DB_LOCATION,
+        embedding_function=embeddings
+    )
+    existing_count = vector_store._collection.count()
+    print("Existing documents in DB:", existing_count)
+except Exception as e:
+    print("Could not connect to Ollama/Chroma:", e)
+    vector_store = None
+    existing_count = 0
 
 # =========================
 # PREPARE DOCUMENTS
@@ -69,7 +74,9 @@ print("Documents prepared:", len(documents))
 # =========================
 # INGEST (ONLY IF EMPTY)
 # =========================
-if existing_count == 0:
+if vector_store is None:
+    print("Skipping ingestion: no vector store available.")
+elif existing_count == 0:
     print("Ingesting documents into Chroma...")
 
     for i in range(0, len(documents), BATCH_SIZE):
@@ -90,8 +97,9 @@ else:
 # =========================
 # RETRIEVER
 # =========================
-retriever = vector_store.as_retriever(
-    search_kwargs={"k": 4}   # ✅ tuned for tweets
-)
+if vector_store is not None:
+    retriever = vector_store.as_retriever(search_kwargs={"k": 4})
+else:
+    retriever = None
 
 print("Support RAG pipeline ready!")

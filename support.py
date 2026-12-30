@@ -1,5 +1,4 @@
 import os
-
 from langchain_ollama.llms import OllamaLLM
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -90,20 +89,28 @@ _chain = None
 def get_chain():
     global _chain
     if _chain is None:
-        model = OllamaLLM(model="gemma3:latest")
+        model = OllamaLLM(model="gemma3:latest", base_url=os.environ.get("OLLAMA_HOST", "http://localhost:11434"))
         prompt = ChatPromptTemplate.from_template(TEMPLATE)
         _chain = prompt | model
     return _chain
 
 
 def answer(question, top_k=4):
+    if vector_store is None:
+        return ("Ollama is not reachable. Set OLLAMA_HOST to a running Ollama server, or run Ollama locally.", [])
     retriever = vector_store.as_retriever(search_kwargs={"k": top_k})
-    docs = retriever.invoke(question)
+    try:
+        docs = retriever.invoke(question)
+    except Exception as e:
+        return (f"Retrieval failed: {e}", [])
 
     if not docs:
         context = "No similar customer complaints were found in the database."
     else:
         context = "\n\n".join(d.page_content for d in docs)
 
-    response = get_chain().invoke({"records": context, "question": question})
+    try:
+        response = get_chain().invoke({"records": context, "question": question})
+    except Exception as e:
+        return (f"Model call failed: {e}", docs)
     return response, docs
