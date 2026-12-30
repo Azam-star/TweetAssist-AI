@@ -1,8 +1,6 @@
 import streamlit as st
 import re
-from langchain_ollama.llms import OllamaLLM
-from langchain_core.prompts import ChatPromptTemplate
-from vector import vector_store
+from support import answer
 
 # =========================
 # 🐦 Twitter Chat Theme
@@ -136,94 +134,8 @@ with st.sidebar:
         ]
         st.rerun()
 # =========================
-# LLM + PROMPT
+# LLM + PROMPT (shared with telegram_bot.py via support.py)
 # =========================
-@st.cache_resource
-def get_chain():
-    model = OllamaLLM(model="gemma3:latest")
-
-    template = """
-You are an expert customer support analyst.
-
-Your job:
-- Understand the user's complaint
-- Use the retrieved past complaints as context
-- Identify the core issue
-- Classify urgency carefully (Low, Medium, High)
-- Suggest a professional and empathetic reply
-
-Urgency guidelines:
-
-HIGH urgency when:
-- User shows strong frustration or anger
-- Payment/duplicate charge issues
-- Account access is blocked
-- Order missing with clear frustration
-- User asks for urgent help (ASAP, immediately, etc.)
-
-MEDIUM urgency when:
-- There is a real problem but tone is calm
-- Delays without strong anger
-- Status inquiries with mild concern
-
-LOW urgency when:
-- Issue is already resolved
-- User expresses satisfaction or thanks
-- Minor inconvenience without frustration
-- User explicitly says "it's fine now" or similar
-
-Important:
-- Do NOT overestimate urgency.
-- If the user indicates the issue is resolved, urgency must be LOW.
-- Base urgency primarily on user sentiment and problem severity.
-
-Tone and sarcasm handling:
-
-- Detect sarcasm or passive-aggressive language carefully.
-- If the user uses sarcasm (e.g., "great service…", "amazing if waiting forever was the goal"), treat it as frustration.
-- In sarcastic cases, acknowledge the frustration first — do NOT respond as if the feedback is positive.
-- Match the emotional tone appropriately while remaining professional and calm.
-
-Rules:
-- Use ONLY the provided complaint context
-- Do NOT invent company policies
-- Be concise but helpful
-- Maintain a professional support tone
-- When unsure between Medium and Low, prefer the lower urgency unless strong frustration is present.
-- When user sentiment is negative or sarcastic, begin the reply by acknowledging the frustration before offering help.
-- Prioritize clarity and helpfulness over politeness verbosity.
-
-Reply style guidelines:
-
-- Keep the suggested reply concise and natural.
-- Avoid repetitive apologies.
-- Use at most ONE apology sentence.
-- Prefer clear, direct support language.
-- Do not sound overly formal or robotic.
-- Keep the reply typically between 2 - 4 sentences.
-
-Retrieved similar complaints:
-{records}
-
-User complaint:
-{question}
-
-Respond in this format:
-
-**Issue Summary**
-...
-
-**Urgency Level**
-...
-
-**Suggested Reply**
-...
-"""
-    prompt = ChatPromptTemplate.from_template(template)
-    return prompt | model
-
-
-chain = get_chain()
 
 # =========================
 # CHAT HISTORY
@@ -282,26 +194,8 @@ if question:
     with st.chat_message("assistant", avatar="🤖"):
         with st.spinner("Analyzing support signals..."):
 
-            # ⭐ FEATURE #3 — dynamic top-k
-            dynamic_retriever = vector_store.as_retriever(
-            search_kwargs={"k": top_k}
-            )
-
-            docs = dynamic_retriever.invoke(question)
-
-            # build context
-            if not docs:
-                context = "No similar customer complaints were found in the database."
-            else:
-                context = "\n\n".join(
-                [d.page_content for d in docs]
-            )
-
-            # LLM call
-            response = chain.invoke({
-                "records": context,
-                "question": question
-            })
+            # ⭐ FEATURE #3 — dynamic top-k (shared with Telegram bot)
+            response, docs = answer(question, top_k)
 
             st.markdown(response)
 
