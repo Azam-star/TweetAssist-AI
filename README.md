@@ -75,82 +75,94 @@ Structured Support Output
 
 ```
 .
-├── main.py                     # Streamlit application
+├── main.py                     # Streamlit web app
+├── support.py                  # Shared RAG pipeline (used by app and bot)
 ├── vector.py                   # Vector DB ingestion pipeline
-├── chroma_support_db/          # Persisted vector store
-├── Accuracy_Report.txt         # Evaluation results
+├── telegram_bot.py             # Telegram bot front-end
+├── requirements.txt            # Python dependencies
+├── Dockerfile                  # Hugging Face Docker Space build
+├── start.sh                    # Space startup script
+├── .gitignore                  # Ignores chroma_support_db and caches
+├── twcs_clean_rag_ready.csv    # Source dataset
+├── chroma_support_db/          # Persisted vector store (built locally)
 └── README.md
 ```
 
 ---
 
-## ⚙️ Installation
+## ⚙️ Installation and Run (Windows PowerShell)
 
-### 1️⃣ Clone the repository
+### 1. Clone the repository
 
-```bash
-git clone <your-repo-url>
-cd tweetassist-ai
+```powershell
+git clone https://github.com/Azam-star/TweetAssist-AI
+cd TweetAssist-AI
 ```
 
----
+### 2. Create and activate a virtual environment
 
-### 2️⃣ Create virtual environment (recommended)
-
-```bash
+```powershell
 python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
-**Mac/Linux**
+### 3. Install dependencies
 
-```bash
-source venv/bin/activate
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-**Windows**
+### 4. Install and run Ollama
 
-```bash
-venv\Scripts\activate
-```
+Ollama must be running on port 11434. Pull the two required models:
 
----
-
-### 3️⃣ Install dependencies
-
-```bash
-pip install streamlit langchain langchain-ollama langchain-chroma chromadb pandas
-```
-
-*(Or use requirements.txt if you create one.)*
-
----
-
-### 4️⃣ Install and run Ollama
-
-Pull required models:
-
-```bash
+```powershell
 ollama pull gemma3
 ollama pull mxbai-embed-large
 ```
 
----
+Check them:
 
-### 5️⃣ Build the vector database
+```powershell
+ollama list
+```
 
-Run once:
+### 5. Build the vector database (run once)
 
-```bash
+```powershell
 python vector.py
 ```
 
----
+This creates `chroma_support_db` with 50,000 documents.
 
-### 6️⃣ Launch the app
+### 6. Run the Streamlit web app
 
-```bash
+```powershell
 streamlit run main.py
 ```
+
+Open http://localhost:8501 in your browser.
+
+### 7. Run the Telegram bot (optional)
+
+Set your bot token in the same PowerShell window:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN"
+python telegram_bot.py
+```
+
+Send `/start` to the bot, then send a customer complaint.
+
+### 8. Make a temporary public link (optional)
+
+Install cloudflared once (download from Cloudflare), then run:
+
+```powershell
+cloudflared tunnel --url http://localhost:8501
+```
+
+Cloudflare prints a public URL. It works only while your PC and the tunnel are running.
 
 ---
 
